@@ -109,6 +109,53 @@ html[data-theme=dark] .map-node.active { color: #221c32; }
 .direction-papers { font-size: 12px; line-height: 1.7; margin-top: 23px; padding-top: 17px; }
 .direction-panel > .text-button { margin-top: 18px; }
 html[data-language=zh] .direction-panel h3 .zh { font-size: 27px; color: var(--ink); }
+.publication-heading { flex: 1; min-width: 0; }
+.publication-heading-row { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 24px; }
+.authorship-filter {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: none;
+  width: 292px;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+.authorship-filter::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 8px;
+  background: var(--purple);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--purple) 20%, transparent);
+  transition: transform .36s var(--ease-out);
+}
+.authorship-filter[data-selection=lead]::before { transform: translateX(100%); }
+.authorship-filter button {
+  min-height: 42px;
+  padding: 7px 5px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  transition: color .2s;
+}
+.authorship-filter button[aria-pressed=true] { color: var(--paper); }
+.authorship-filter button:hover { color: var(--ink); }
+.authorship-filter button[aria-pressed=true]:hover { color: var(--paper); }
+.authorship-filter button:focus-visible { outline: 2px solid var(--purple); outline-offset: 5px; }
+.authorship-filter button .en, .authorship-filter button .zh { display: block; }
+.authorship-filter button .zh { margin: 3px 0 0; font-size: 12px; }
+html[data-language=zh] .authorship-filter button .zh { margin: 0; font-size: 13px; }
+html[data-motion-paused=true] .authorship-filter::before,
+html[data-motion-paused=true] .authorship-filter button { transition: none; }
 .publication-toolbar { gap: 16px; padding-bottom: 19px; align-items: center; }
 .filter-tabs { position: relative; isolation: isolate; gap: 5px; align-items: center; }
 .filter-active-indicator { position: absolute; z-index: 0; top: 0; left: 0; width: var(--filter-width, 0px); height: var(--filter-height, 0px); transform: translate(var(--filter-x, 0px), var(--filter-y, 0px)); background: var(--lavender); border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--purple) 12%, transparent); pointer-events: none; transition: transform .28s var(--ease-out), width .28s var(--ease-out), height .28s var(--ease-out); }
@@ -302,6 +349,8 @@ html[data-motion-paused=true] .filter-active-indicator { transition: none; }
   .experience-grid { gap: 40px; }
 }
 @media(max-width:650px) {
+  .publication-heading { flex-basis: 100%; }
+  .publication-heading-row { gap: 14px; }
   .page-width { width: calc(100% - 38px); }
   .header-inner, .header.is-compact .header-inner { width: calc(100% - 26px); height: 69px; gap: 8px; }
   .header-tools { gap: 2px; }
@@ -440,12 +489,12 @@ html[data-motion-paused=true] .filter-active-indicator { transition: none; }
 }
 @media(prefers-reduced-motion:reduce) {
   .reveal-ready { opacity: 1; transform: none; transition: none; }
-  .nav-active-indicator, .language-active-indicator, .filter-active-indicator, .education-item::before, .education-item::after { transition: none; }
+  .nav-active-indicator, .language-active-indicator, .filter-active-indicator, .authorship-filter::before, .authorship-filter button, .education-item::before, .education-item::after { transition: none; }
   .button:hover, .map-node:hover, .contact-section .contact-arrow:hover { transform: none; }
 }
 @media print {
   .reveal-ready { opacity: 1; transform: none; }
-  .nav-active-indicator, .language-active-indicator, #active-filters, .search-clear, .skill-tip { display: none; }
+  .nav-active-indicator, .language-active-indicator, .authorship-filter, #active-filters, .search-clear, .skill-tip { display: none; }
   .pub-row::before, .pub-row::after { display: none; }
   .pub-row { grid-template-columns: 100px minmax(0, 1fr); }
   .pub-meta { flex-direction: column !important; }

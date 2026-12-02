@@ -136,14 +136,14 @@ function homepage(lang) {
   const count = D.publications.filter(p=>first.topics.some(t=>p.topics.includes(t))).length;
   html = injectId(html,'direction-papers',dual({en:String(count).padStart(2,'0')+' related works in this portfolio',zh:'本站收录 '+count+' 项相关成果'}));
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>/g,'');
-  const staticResearch = '<noscript><style>.research-explorer,.publication-toolbar,.result-summary,.pub-secondary-actions,#theme-toggle,#menu-toggle{display:none!important}.research-static-notes{display:grid;gap:24px}.research-static-notes p{margin-top:8px}.research-static-notes .zh{display:block;margin-top:6px}</style><div class="research-static-notes">'+D.research.map(r=>'<article><h3>'+dual(r.title)+'</h3><p>'+dual(r.detail)+'</p></article>').join('')+'</div></noscript>';
+  const staticResearch = '<noscript><style>.research-explorer,.publication-toolbar,.authorship-filter,.result-summary,.pub-secondary-actions,#theme-toggle,#menu-toggle{display:none!important}.research-static-notes{display:grid;gap:24px}.research-static-notes p{margin-top:8px}.research-static-notes .zh{display:block;margin-top:6px}</style><div class="research-static-notes">'+D.research.map(r=>'<article><h3>'+dual(r.title)+'</h3><p>'+dual(r.detail)+'</p></article>').join('')+'</div></noscript>';
   html = html.replace(/(\n    <\/section>)(\n    <section class="publications-section)/,'\n'+staticResearch+'$1$2');
   html = html.replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(HOME[lang].title)+'</title>');
   html = html.replace(/<meta name="description"[^>]*>/,'<meta name="description" content="'+esc(HOME[lang].description)+'">');
   html = html.replace(/\s*<meta property="og:[^"]+"[^>]*>/g,'');
   html = html.replace(/<script>try\{const q=new URLSearchParams[\s\S]*?<\/script>/,boot(lang));
   html = html.replace(/\b(href|src)="(?!https?:|mailto:|#|\/)([^"]+)"/g,(_,attr,resource)=>attr+'="/'+resource+'"');
-  html = html.replace(/\b(href|src)="(\/[^"?]+\.(?:css|js))(?:\?[^\"]*)?"/g,'$1="$2?v=toolbox20261119"');
+  html = html.replace(/\b(href|src)="(\/[^"?]+\.(?:css|js))(?:\?[^\"]*)?"/g,'$1="$2?v=authorship20261202"');
   const pageURL = absolute(prefix(lang));
   const graph = {'@context':'https://schema.org','@graph':[
     {'@type':'WebSite','@id':websiteID,url:BASE,name:'Zihan Zhang · 张梓寒',alternateName:'张梓寒个人学术主页',inLanguage:['en','zh-CN']},person,
