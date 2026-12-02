@@ -38,7 +38,7 @@ function readLiteral(name, delimiter = '{', endDelimiter = '}') {
 const T = readLiteral('T');
 const HOME = readLiteral('HOME_METADATA');
 const topics = [
-  {id:'all',label:{en:'All work',zh:'全部'}}, {id:'eeg',label:{en:'Brain–computer interfaces',zh:'脑机接口'}},
+  {id:'eeg',label:{en:'Brain–computer interfaces',zh:'脑机接口'}},
   {id:'brain',label:{en:'Brain-inspired AI',zh:'类脑人工智能'}}, {id:'nlp',label:{en:'Language & cognition',zh:'语言与认知'}},
   {id:'medical',label:{en:'Medical AI',zh:'医学人工智能'}}
 ];
@@ -114,7 +114,6 @@ function homepage(lang) {
   for (const [id,key] of Object.entries(profileLinks)) html=hrefForId(html,id,D.profile[key]);
   html = html.replace(/(<div class="language-switch"[^>]*>)[\s\S]*?(<\/div>)/,(_,open,close) => open + langNav(lang,prefix) + close);
   html = injectId(html,'publication-list',[...D.publications].sort((a,b)=>b.year-a.year).map(p=>pubRow(p,lang)).join('\n'));
-  html = injectId(html,'topic-filters',topics.map(t=>'<button type="button" data-filter="' + t.id + '" aria-pressed="' + (t.id==='all') + '"' + (t.id==='all'?' class="active"':'') + '>' + dual(t.label) + '</button>').join(''));
   html = injectId(html,'paper-count',dual({en:D.publications.length+' of '+D.publications.length+' works',zh:'显示 '+D.publications.length+' / '+D.publications.length+' 项成果'}));
   html = injectId(html,'education-list',D.education.map(e=>'<article class="education-item"><p class="period">'+period(e.period)+'</p><h4>'+dual(e.school)+'</h4><p class="degree">'+dual(e.degree)+'</p><p class="detail">'+dual(e.detail)+'</p></article>').join('\n'));
   html = injectId(html,'honors-list',[...new Set(D.honors.map(h=>h.year))].map(year=>'<div class="honor-group"><div class="honor-year">'+year+'</div><div class="honor-items">'+D.honors.filter(h=>h.year===year).map(h=>'<div class="honor-item"><div class="title">'+dual(h.title)+'</div></div>').join('')+'</div></div>').join(''));
@@ -133,8 +132,6 @@ function homepage(lang) {
   const first = D.research[0];
   html = injectId(html,'direction-title',dual(first.title));
   html = injectId(html,'direction-detail',dual(first.detail));
-  const count = D.publications.filter(p=>first.topics.some(t=>p.topics.includes(t))).length;
-  html = injectId(html,'direction-papers',dual({en:String(count).padStart(2,'0')+' related works in this portfolio',zh:'本站收录 '+count+' 项相关成果'}));
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>/g,'');
   const staticResearch = '<noscript><style>.research-explorer,.publication-toolbar,.authorship-filter,.result-summary,.pub-secondary-actions,#theme-toggle,#menu-toggle{display:none!important}.research-static-notes{display:grid;gap:24px}.research-static-notes p{margin-top:8px}.research-static-notes .zh{display:block;margin-top:6px}</style><div class="research-static-notes">'+D.research.map(r=>'<article><h3>'+dual(r.title)+'</h3><p>'+dual(r.detail)+'</p></article>').join('')+'</div></noscript>';
   html = html.replace(/(\n    <\/section>)(\n    <section class="publications-section)/,'\n'+staticResearch+'$1$2');
@@ -143,7 +140,7 @@ function homepage(lang) {
   html = html.replace(/\s*<meta property="og:[^"]+"[^>]*>/g,'');
   html = html.replace(/<script>try\{const q=new URLSearchParams[\s\S]*?<\/script>/,boot(lang));
   html = html.replace(/\b(href|src)="(?!https?:|mailto:|#|\/)([^"]+)"/g,(_,attr,resource)=>attr+'="/'+resource+'"');
-  html = html.replace(/\b(href|src)="(\/[^"?]+\.(?:css|js))(?:\?[^\"]*)?"/g,'$1="$2?v=authorship20261202"');
+  html = html.replace(/\b(href|src)="(\/[^"?]+\.(?:css|js))(?:\?[^\"]*)?"/g,'$1="$2?v=simplefilters20261202"');
   const pageURL = absolute(prefix(lang));
   const graph = {'@context':'https://schema.org','@graph':[
     {'@type':'WebSite','@id':websiteID,url:BASE,name:'Zihan Zhang · 张梓寒',alternateName:'张梓寒个人学术主页',inLanguage:['en','zh-CN']},person,

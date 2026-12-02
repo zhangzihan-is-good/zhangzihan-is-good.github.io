@@ -4,13 +4,6 @@
   const header = document.querySelector('.header');
   const nav = document.querySelector('.desktop-nav');
   const languageSwitch = document.querySelector('.language-switch');
-  const filterTabs = document.getElementById('topic-filters');
-  if (filterTabs && !filterTabs.querySelector('.filter-active-indicator')) {
-    const indicator = document.createElement('span');
-    indicator.className = 'filter-active-indicator';
-    indicator.setAttribute('aria-hidden', 'true');
-    filterTabs.prepend(indicator);
-  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"]')];
   const navTargets = navLinks.map(link => ({link, target: document.querySelector(link.hash)})).filter(item => item.target);
@@ -49,13 +42,6 @@
     if (selectedLanguage) {
       languageSwitch.style.setProperty('--language-x', `${selectedLanguage.offsetLeft}px`);
       languageSwitch.style.setProperty('--language-width', `${selectedLanguage.offsetWidth}px`);
-    }
-    const selectedFilter = filterTabs?.querySelector('button.active');
-    if (selectedFilter) {
-      filterTabs.style.setProperty('--filter-x', `${selectedFilter.offsetLeft}px`);
-      filterTabs.style.setProperty('--filter-y', `${selectedFilter.offsetTop}px`);
-      filterTabs.style.setProperty('--filter-width', `${selectedFilter.offsetWidth}px`);
-      filterTabs.style.setProperty('--filter-height', `${selectedFilter.offsetHeight}px`);
     }
   }
 

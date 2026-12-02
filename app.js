@@ -14,8 +14,8 @@
     exploreWork:{en:'Explore my work',zh:'探索研究'},emailLink:{en:'Email ↗',zh:'邮箱 ↗'},portraitFoot:{en:'Curiosity across disciplines.',zh:'保持好奇，跨越学科。'},
     hit:{en:'Harbin Institute of Technology',zh:'哈尔滨工业大学'},hitDetail:{en:'Ph.D. · SCIR · 2023–present',zh:'计算机科学与技术 · 博士'},ntu:{en:'Nanyang Technological University',zh:'南洋理工大学'},ntuDetail:{en:'CSC Visiting Ph.D. · 2026–2027',zh:'认知神经科学 · 联合培养'},
     researchTitle:{en:'A connected perspective.',zh:'研究方向'},researchIntro:{en:'Connecting biological intelligence and machine learning, from brain signals and cognition to medical applications.',zh:'在生物智能与机器学习的交汇处，探索信号、认知、语言与医学应用。'},
-    topicEEG:{en:'Brain–computer interfaces',zh:'脑机接口'},topicBrain:{en:'Brain-inspired AI',zh:'类脑人工智能'},topicNLP:{en:'Language & cognition',zh:'语言与认知'},topicMedical:{en:'Medical AI',zh:'医学人工智能'},clickDirection:{en:'Select a node to explore',zh:'点击节点探索研究'},researchFocus:{en:'Research focus',zh:'研究主题'},relatedWork:{en:'Explore related work',zh:'浏览相关成果'},
-    publicationsTitle:{en:'Ideas into research.',zh:'科研成果'},correspondingAuthor:{en:'Corresponding author',zh:'通讯作者'},scholarProfile:{en:'Google Scholar profile',zh:'谷歌学术'},year:{en:'Year',zh:'年份'},resetFilters:{en:'Reset filters',zh:'重置筛选'},publicationNote:{en:'Click a title to explore the work',zh:'点击标题查看研究介绍'},noResults:{en:'No matching publications.',zh:'暂无符合条件的论文。'},noResultsHint:{en:'Try a different keyword, topic, or year.',zh:'试试其他关键词、方向或年份。'},
+    topicEEG:{en:'Brain–computer interfaces',zh:'脑机接口'},topicBrain:{en:'Brain-inspired AI',zh:'类脑人工智能'},topicNLP:{en:'Language & cognition',zh:'语言与认知'},topicMedical:{en:'Medical AI',zh:'医学人工智能'},clickDirection:{en:'Select a node to explore',zh:'点击节点探索研究'},researchFocus:{en:'Research focus',zh:'研究主题'},
+    publicationsTitle:{en:'Ideas into research.',zh:'科研成果'},correspondingAuthor:{en:'Corresponding author',zh:'通讯作者'},scholarProfile:{en:'Google Scholar profile',zh:'谷歌学术'},year:{en:'Year',zh:'年份'},resetFilters:{en:'Reset filters',zh:'重置筛选'},publicationNote:{en:'Click a title to explore the work',zh:'点击标题查看研究介绍'},noResults:{en:'No matching publications.',zh:'暂无符合条件的论文。'},noResultsHint:{en:'Try another keyword, authorship, or year.',zh:'试试其他关键词、作者身份或年份。'},
     journeyTitle:{en:'The path so far.',zh:'教育与荣誉'},journeyIntro:{en:'From computer science to cognitive neuroscience. Always learning.',zh:'从计算机科学到认知神经科学，在探索中不断学习。'},educationTitle:{en:'Education',zh:'教育经历'},honorsTitle:{en:'Honors & support',zh:'荣誉与资助'},honorsFoot:{en:'With gratitude for the people and institutions supporting this journey.',zh:'感谢求学路上给予支持的人与机构。'},
     experienceTitle:{en:'Research is only part of the story.',zh:'科研之外'},experienceIntro:{en:'Teaching, reviewing, writing, and sharing what I learn along the way.',zh:'参与教学与审稿，写下思考，也分享所学。'},toolbox:{en:'My toolbox',zh:'工具与技能'},
     allArticles:{en:'All articles',zh:'全部文章'},leadArticles:{en:'First / Corresponding',zh:'一作/通讯'},
@@ -44,7 +44,6 @@
     }
   };
   const topics = [
-    {id:'all',label:{en:'All work',zh:'全部'}},
     {id:'eeg',label:{en:'Brain–computer interfaces',zh:'脑机接口'}},
     {id:'brain',label:{en:'Brain-inspired AI',zh:'类脑人工智能'}},
     {id:'nlp',label:{en:'Language & cognition',zh:'语言与认知'}},
@@ -57,7 +56,7 @@
   const initialLang = new URL(location.href).searchParams.get('lang');
   let language = validLanguages.includes(initialLang) ? initialLang : pathLanguage();
   const paperPath = id => `${languagePath(language)}publications/${encodeURIComponent(id)}/`;
-  let filter = 'all', direction = 'eeg', currentPaper = null, toastTimer, hasRendered = false;
+  let direction = 'eeg', currentPaper = null, toastTimer, hasRendered = false;
   let authorshipFilter = 'all';
   let dialogAnimation = null, dialogGeneration = 0, modalTrigger = null, modalScrollY = 0, originalBodyOverflow = '';
   const dialog = $('#paper-dialog');
@@ -204,11 +203,8 @@
   function renderFilters() {
     $('#authorship-filter').dataset.selection = authorshipFilter;
     $$('[data-authorship]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.authorship === authorshipFilter)));
-    if(!$('#topic-filters').querySelector('[data-filter]')) $('#topic-filters').innerHTML=topics.map(t=>`<button type="button" data-filter="${t.id}">${dual(t.label)}</button>`).join('');
-    $$('#topic-filters button').forEach(b=>{const active=filter===b.dataset.filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     const chips=[];
     if(authorshipFilter!=='all')chips.push(`<button type="button" class="filter-chip" data-clear-filter="authorship" aria-label="${esc(localized('Remove authorship filter','取消作者身份筛选'))}">${dual(T.leadArticles)}<span aria-hidden="true">×</span></button>`);
-    if(filter!=='all')chips.push(`<button type="button" class="filter-chip" data-clear-filter="topic" aria-label="${esc(localized('Remove topic filter','取消研究方向筛选'))}">${dual(topicLabel(filter))}<span aria-hidden="true">×</span></button>`);
     if($('#year-filter').value!=='all')chips.push(`<button type="button" class="filter-chip" data-clear-filter="year" aria-label="${esc(localized('Remove year filter','取消年份筛选'))}">${esc($('#year-filter').value)}<span aria-hidden="true">×</span></button>`);
     activeFilters.innerHTML=chips.join(''); activeFilters.hidden=!chips.length;
   }
@@ -218,30 +214,28 @@
   }
   function matchingPapers(){
     const q=query().toLowerCase(), y=$('#year-filter').value;
-    return D.publications.filter(p=>(authorshipFilter==='all'||isFirstOrCorresponding(p))&&(filter==='all'||p.topics.includes(filter))&&(y==='all'||String(p.year)===y)&&(!q||[p.title,p.zhTitle,p.authors,p.venue,String(p.year),...p.topics.map(t=>`${topicLabel(t).en} ${topicLabel(t).zh}`)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year);
+    return D.publications.filter(p=>(authorshipFilter==='all'||isFirstOrCorresponding(p))&&(y==='all'||String(p.year)===y)&&(!q||[p.title,p.zhTitle,p.authors,p.venue,String(p.year),...p.topics.map(t=>`${topicLabel(t).en} ${topicLabel(t).zh}`)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year);
   }
   function renderPapers(animate = false){
     const matches=matchingPapers();
     $('#publication-list').innerHTML=matches.map(p=>`<article class="pub-row" data-paper="${p.id}"><div class="pub-meta"><span class="pub-year">${p.year}</span><span class="pub-venue">${highlight(venueLabel(p))}</span>${authorshipHTML(p,'pub-authorship')}</div><div class="pub-main"><a class="pub-title-button" href="${paperPath(p.id)}" data-open="${p.id}" aria-label="${esc(localized('Explore: '+p.title,'查看：'+p.zhTitle))}"><h3 class="en" lang="en">${highlight(p.title)}</h3><p class="pub-title-zh zh" lang="zh-CN">${highlight(p.zhTitle)}</p></a><p class="pub-authors">${authorHTML(p)}</p><p class="pub-citation">${highlight(p.venue)} · ${highlight(p.year)}</p><div class="pub-topics">${p.topics.map(t=>`<span>${dual(topicLabel(t))}</span>`).join('')}</div></div><div class="pub-actions"><div class="pub-primary-actions">${paperLinks(p)}${p.codeUrl?`<a href="${esc(p.codeUrl)}" target="_blank" rel="noopener">${dual({en:'Code',zh:'代码'})} <span class="action-arrow" aria-hidden="true">↗</span></a>`:''}</div><div class="pub-secondary-actions"><button type="button" data-open="${p.id}">${dual({en:'Overview',zh:'研究介绍'})}<span class="action-symbol" aria-hidden="true">+</span></button><button type="button" data-cite="${p.id}">${dual({en:'Cite',zh:'引用'})}<span class="action-symbol" aria-hidden="true">⧉</span></button></div></div></article>`).join('');
     $('#paper-count').innerHTML=dual({en:`${matches.length} of ${D.publications.length} works`,zh:`显示 ${matches.length} / ${D.publications.length} 项成果`});
     $('#empty-papers').hidden=matches.length>0;
-    $('#reset-filters').hidden=authorshipFilter==='all'&&filter==='all'&&!query()&&$('#year-filter').value==='all';
+    $('#reset-filters').hidden=authorshipFilter==='all'&&!query()&&$('#year-filter').value==='all';
     searchClear.hidden=!$('#paper-search').value;
     $('#publication-list').getAnimations().forEach(animation=>animation.cancel());
     if(animate && motionAllowed()) $('#publication-list').animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'ease-out'});
-    document.dispatchEvent(new CustomEvent('zz:papers',{detail:{count:matches.length,filter,authorship:authorshipFilter,year:$('#year-filter').value}}));
+    document.dispatchEvent(new CustomEvent('zz:papers',{detail:{count:matches.length,authorship:authorshipFilter,year:$('#year-filter').value}}));
   }
   function renderDirection(){
     const r=D.research.find(r=>r.id===direction),idx=D.research.indexOf(r);
     $('#direction-index').textContent=String(idx+1).padStart(2,'0');
     $('#direction-title').innerHTML=dual(r.title);
     $('#direction-detail').innerHTML=dual(r.detail);
-    const count=D.publications.filter(p=>r.topics.some(t=>p.topics.includes(t))).length;
-    $('#direction-papers').innerHTML=dual({en:`${String(count).padStart(2,'0')} related works in this portfolio`,zh:`本站收录 ${count} 项相关成果`});
     $$('.map-node').forEach(b=>{const active=b.dataset.direction===direction;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     document.dispatchEvent(new CustomEvent('zz:direction',{detail:{direction}}));
   }
-  function reset(){filter='all';authorshipFilter='all';$('#paper-search').value='';$('#year-filter').value='all';renderFilters();renderPapers(true);}
+  function reset(){authorshipFilter='all';$('#paper-search').value='';$('#year-filter').value='all';renderFilters();renderPapers(true);}
   function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2700);}
   const copyTimers = new WeakMap();
   function copiedState(button) {
@@ -333,9 +327,8 @@
   document.addEventListener('click',e=>{
     const lang=e.target.closest('[data-lang]');
     if(lang && (lang.tagName!=='A'||plainLinkClick(e,lang))){if(lang.tagName==='A')e.preventDefault();setLanguage(lang.dataset.lang);}
-    const tab=e.target.closest('[data-filter]');if(tab){filter=tab.dataset.filter;renderFilters();renderPapers(true);}
     const authorship=e.target.closest('[data-authorship]');if(authorship && authorshipFilter!==authorship.dataset.authorship){authorshipFilter=authorship.dataset.authorship;renderFilters();renderPapers(true);}
-    const chip=e.target.closest('[data-clear-filter]');if(chip){if(chip.dataset.clearFilter==='topic')filter='all';else if(chip.dataset.clearFilter==='authorship')authorshipFilter='all';else $('#year-filter').value='all';renderFilters();renderPapers(true);}
+    const chip=e.target.closest('[data-clear-filter]');if(chip){if(chip.dataset.clearFilter==='authorship')authorshipFilter='all';else $('#year-filter').value='all';renderFilters();renderPapers(true);}
     const node=e.target.closest('[data-direction]');if(node){direction=node.dataset.direction;renderDirection();}
     const open=e.target.closest('[data-open]');
     if(open && (open.tagName!=='A'||plainLinkClick(e,open))){if(open.tagName==='A')e.preventDefault();openPaper(open.dataset.open,open);}
@@ -349,7 +342,6 @@
   searchClear.addEventListener('click',e=>{e.preventDefault();$('#paper-search').value='';renderPapers();$('#paper-search').focus();});
   $('#year-filter').addEventListener('change',()=>{renderFilters();renderPapers(true);});
   $('#reset-filters').addEventListener('click',reset);$('#empty-reset').addEventListener('click',reset);
-  $('#explore-direction').addEventListener('click',()=>{filter=direction;$('#paper-search').value='';$('#year-filter').value='all';renderFilters();renderPapers(true);$('#publications').scrollIntoView({behavior:motionAllowed()?'smooth':'instant'});});
   $('#theme-toggle').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;persist('zz-theme',theme);$('meta[name="theme-color"]').content=theme==='dark'?'#1c211e':'#f7f7f2';$('#theme-toggle').setAttribute('aria-pressed',String(theme==='dark'));});
   $('#theme-toggle').setAttribute('aria-pressed',String(document.documentElement.dataset.theme==='dark'));
   $('#copy-email').addEventListener('click',e=>copy(D.profile.email,localized('Email address copied','已复制邮箱地址'),e.currentTarget));
@@ -378,7 +370,7 @@
     if(lang!==language||validLanguages.includes(legacyLang))setLanguage(lang,false,validLanguages.includes(legacyLang));
     const id=params.get('paper'),paper=D.publications.find(p=>p.id===id);
     if(paper){
-      filter='all';authorshipFilter='all';$('#paper-search').value='';$('#year-filter').value='all';renderFilters();renderPapers();
+      authorshipFilter='all';$('#paper-search').value='';$('#year-filter').value='all';renderFilters();renderPapers();
       requestAnimationFrame(()=>{const row=$(`.pub-row[data-paper="${paper.id}"]`);row?.scrollIntoView({block:'center',behavior:'instant'});openPaper(paper.id,row?.querySelector('[data-open]'));});
     }else if(dialog.open)closePaper();
   }
