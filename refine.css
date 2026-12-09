@@ -1,0 +1,335 @@
+/*
+ * refine.css — visual refinement layer, loaded after every other stylesheet
+ * on the homepage and on the publication pages.
+ *
+ * Scope: typographic parity between the three language modes, the relocated
+ * intro replay control, tablet/phone edge cases and a few reading refinements.
+ * It adds no components and changes no content; removing this file and its
+ * <link> restores the previous look.
+ */
+
+/* ── 1. Reading refinements ────────────────────────────────────────────── */
+
+/* Short display headings and the honours/education notes: even out the lines
+   (this also keeps a parenthetical such as "(National · 2.5%)" in one piece). */
+.section h2,
+.experience-heading h2,
+.contact-section h2,
+.direction-panel h3,
+.writing-copy h3,
+.honor-item .title,
+.education-item .detail {
+  text-wrap: balance;
+}
+
+/*
+ * Paper titles and running text: only keep a lone word from being stranded
+ * on the last line. Full balancing is avoided here because it tends to split
+ * hyphenated terms such as "In-Depth".
+ */
+.pub-row h3,
+.pub-title-zh,
+#dialog-body h2,
+.paper-title > span,
+.education-item h4,
+.hero-bio,
+.section-intro,
+.direction-panel p,
+.experience-heading > p,
+.experience-detail,
+.dialog-summary,
+.contact-section p,
+.paper-summary {
+  text-wrap: pretty;
+}
+
+/* Balancing has no word boundaries to work with in Chinese and would split
+   terms such as 奖学金, so Chinese lines keep the ordinary wrap. */
+:is(.honor-item .title, .education-item .detail, .direction-panel h3, .writing-copy h3,
+    .experience-heading h2, .contact-section h2) > .zh {
+  text-wrap: pretty;
+}
+
+/* A hair of space where Chinese meets Latin letters or digits ("EEG到文本"). */
+:lang(zh) {
+  text-autospace: normal;
+}
+
+/* Years and date ranges line up digit for digit. */
+.pub-year,
+.honor-year,
+.period,
+.pub-citation,
+.paper-year {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 2. Chinese-only mode: give Chinese text the full hierarchy ────────── */
+/*
+ * In bilingual mode each Chinese label is a smaller, quieter annotation next
+ * to its English line. When Chinese is the only language shown, that same
+ * span is the heading or label itself, so it takes the container's own size,
+ * weight and colour, and loses the gap that separated it from the English.
+ */
+
+html[data-language=zh] .en + .zh {
+  margin-left: 0;
+}
+
+html[data-language=zh] :is(
+  .desktop-nav a,
+  .mobile-nav a,
+  .button > span,
+  .social-links [data-t],
+  .motion-toggle-label,
+  .motion-replay,
+  .affiliation strong,
+  .affiliation > div > span,
+  .map-node > span,
+  .text-button,
+  .text-button > span,
+  .dialog-actions .button,
+  .pub-topics > span,
+  .pub-actions a,
+  .pub-actions button,
+  .subheading,
+  .education-item h4,
+  .education-item .degree,
+  .writing-copy h3,
+  .paper-back,
+  .paper-topics > span,
+  .paper-links .button,
+  .paper-facts dt,
+  .paper-copy,
+  .paper-share-row a
+) > .zh {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  opacity: 1;
+}
+
+/* Paragraphs keep their own (taller) Chinese line-height; only the size steps up. */
+html[data-language=zh] :is(
+  .experience-heading > p,
+  .writing-copy p,
+  .experience-detail,
+  .contact-section p
+) > .zh {
+  font-size: inherit;
+}
+
+/* Negative tracking is tuned for Latin display type; Han characters read better without it. */
+html[data-language=zh] :is(.subheading, .education-item h4, .writing-copy h3) > .zh {
+  letter-spacing: 0;
+}
+
+html[data-language=zh] .paper-facts dt > .zh {
+  margin-top: 0;
+}
+
+/* Section and panel titles had their size and colour raised for Chinese-only
+   mode but kept the annotation's regular weight; give them a heading weight,
+   as the publication pages and the paper dialog already do. */
+html[data-language=zh] :is(.section h2, .direction-panel h3) > .zh {
+  font-weight: 600;
+}
+
+html[data-language=zh] .contact-section h2 > .zh {
+  font-weight: inherit;
+}
+
+/* ── 3. Bilingual mode: missing gaps and mid-phrase breaks ─────────────── */
+
+/* A short Chinese label never splits across two lines ("研 / 究方向"). */
+.section h2 > .zh,
+.affiliation strong .zh,
+.subheading .zh {
+  white-space: nowrap;
+}
+
+html[data-language=both] :is(.mobile-nav, .footer a, .paper-facts dd) .zh {
+  margin-left: 8px;
+}
+
+html[data-language=both] .mobile-nav .zh {
+  color: var(--muted);
+  font-size: .86em;
+}
+
+@media (max-width: 650px) {
+  /* Both affiliations read the same way on a phone: English name, then the Chinese name on its own line. */
+  html[data-language=both] .affiliation strong .zh {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+/*
+ * A text button spaces its label from its arrow. When the two languages are
+ * its direct children, that spacing would pull the English and Chinese halves
+ * of one label apart, so the label stays tight and the buttons get the room.
+ */
+.text-button:has(> .en) {
+  gap: 7px;
+}
+
+.dialog-secondary-actions {
+  gap: 10px 28px;
+}
+
+/* ── 4. Intro replay control ───────────────────────────────────────────── */
+/*
+ * eeg-intro-preview.js moves the replay button next to the motion toggle under
+ * the portrait, where it shares that control's look. The floating dock is then
+ * only shown while the opening animation plays (Skip), so nothing sits on top
+ * of the publication list, the search field or the footer any more.
+ */
+
+.motion-controls {
+  flex-wrap: wrap;
+}
+
+.motion-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+
+.motion-replay > svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  stroke-width: 2.1;
+}
+
+.motion-replay > .zh {
+  font-size: 11px;
+}
+
+.motion-replay:not(:disabled):hover {
+  color: var(--purple);
+  border-color: var(--purple);
+}
+
+.motion-replay:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+@media (max-width: 650px) {
+  .motion-replay {
+    min-height: 36px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+}
+
+/*
+ * Fallback: if the motion controls are absent the button stays in the dock.
+ * At rest the dock is then a small, quiet control that steps aside as soon as
+ * the reader scrolls. While the opening plays it keeps its original look.
+ */
+
+.eeg-intro-dock {
+  transition: opacity .24s ease, transform .3s var(--ease-out), visibility 0s;
+}
+
+html:not(.eeg-intro-active) .eeg-intro-dock {
+  gap: 8px;
+  padding: 4px;
+  border-color: var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 6px 22px color-mix(in srgb, #000 14%, transparent);
+}
+
+html:not(.eeg-intro-active) .eeg-intro-dock [data-eeg-replay] {
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+
+html:not(.eeg-intro-active) .eeg-intro-dock [data-eeg-replay] > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.1;
+}
+
+html:not(.eeg-intro-active) .eeg-intro-dock [data-eeg-replay]:not(:disabled):hover {
+  background: var(--lavender);
+  color: var(--purple);
+}
+
+html:not(.eeg-intro-active) .eeg-intro-dock [data-eeg-replay]:focus-visible {
+  outline-color: var(--purple);
+}
+
+html:not(.eeg-intro-active) .eeg-intro-hint {
+  padding-left: 10px;
+  color: var(--muted);
+}
+
+.header.is-compact ~ .eeg-intro-dock {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eeg-intro-dock,
+  .header.is-compact ~ .eeg-intro-dock,
+  .motion-replay {
+    transition: none;
+  }
+}
+
+/* ── 5. Hobbies on tablets: two rows of two instead of a clipped fourth card ─ */
+
+@media (min-width: 651px) and (max-width: 900px) {
+  .hobby-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding: 0;
+  }
+}
+
+/* ── 6. Hero on phones ─────────────────────────────────────────────────── */
+
+@media (max-width: 650px) {
+  /* The status dot belongs to the first line when the bilingual eyebrow wraps. */
+  .hero .eyebrow {
+    align-items: flex-start;
+  }
+
+  .hero .eyebrow > .status-dot {
+    margin-top: .62em;
+  }
+}
+
+@media print {
+  .eeg-intro-dock,
+  .motion-replay {
+    display: none !important;
+  }
+}

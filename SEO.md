@@ -56,3 +56,9 @@ When updating homepage content only, use `--home-lastmod YYYY-MM-DD`. The existi
 The writing card is in the left column of the experience section. Its technical-writing button opens `#writing-dialog`; the 44 article titles and original links are static HTML in `templates/homepage.html`, grouped by their original publication. `writing.js` adds dialog behavior and a local title filter; `writing.css` styles it. This replaces the former Feishu navigation. Update the template and regenerate all three homepages when changing the collection.
 
 Hobby card artwork is in `assets/hobbies/`; its README records the generated asset prompts and official game-icon source. Experience accordions start collapsed in both app rendering and pre-rendered HTML.
+
+## Refinement layer
+
+`refine.css` is loaded last on the homepage and on publication pages. It holds the language-mode typography rules (in Chinese-only mode a `.zh` label takes its container's own size, weight and colour instead of the smaller bilingual annotation style), the bilingual spacing fixes, the two-by-two hobby grid on tablets, and the styling of the replay control. Removing the file and its two `<link>` tags (the homepage template and `paperPage()` in the generator) restores the earlier look.
+
+`eeg-intro-preview.js` moves the replay button from the floating dock into the `.motion-controls` row that `motion.js` creates under the portrait. The dock is then visible only while the opening plays, for Skip. If that row is missing, the button stays in the dock and the dock hides once the page is scrolled.

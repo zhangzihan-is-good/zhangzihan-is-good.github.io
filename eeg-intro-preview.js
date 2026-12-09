@@ -31,6 +31,16 @@ let scrollAtStart = 0;
 let landingTarget = null;
 let pendingHomepageOpening = false;
 
+// The replay control sits beside the motion toggle under the portrait, so the
+// floating dock is only on screen while the opening plays (for Skip). If the
+// motion controls are missing, the control stays in the dock as before.
+const motionControls = document.querySelector('.hero-visual .motion-controls');
+const replayInDock = !motionControls;
+if (motionControls) {
+  replay.classList.add('motion-replay');
+  motionControls.prepend(replay);
+}
+
 function motionPaused() {
   return reduce.matches || root.dataset.motionPaused === 'true';
 }
@@ -40,7 +50,11 @@ function syncControls() {
   replay.hidden = playing;
   replay.disabled = paused;
   skip.hidden = !playing;
-  hint.hidden = !paused;
+  hint.hidden = !paused || !replayInDock;
+  if (!replayInDock) {
+    replay.title = paused ? 'Motion is paused / 动画已暂停' : '';
+    dock.hidden = !playing;
+  }
 }
 
 function targetRect() {
