@@ -1,5 +1,5 @@
 // Content transcribed from the supplied CV; paper URLs checked against primary sources.
-// Authorship labels and correspondence checked against publisher records and author confirmation (2026-11-03).
+// Authorship labels and correspondence checked against publisher records and author confirmation (2026-12-19).
 window.PROFILE_DATA = {
   profile: {
     nameZh: '张梓寒', nameEn: 'Zihan Zhang', email: 'zihanzhang@ir.hit.edu.cn',
@@ -9,6 +9,21 @@ window.PROFILE_DATA = {
     writing: 'https://ma9ntdaivt3.feishu.cn/wiki/CP27wnqRdiMFVDkrbvUcJuxZnQ2'
   },
   publications: [
+    {
+      id: 'cachexia-review', title: 'Tumour-driven cellular reprogramming of adipose lipid metabolism in cancer cachexia',
+      zhTitle: '癌症恶病质中肿瘤驱动的脂肪组织脂质代谢细胞重编程',
+      authors: 'Juntong Du, Zihan Zhang, Xun Zhao, Hao Sun, Chenxiao Yang, Zhan Yang',
+      correspondingAuthors: ['Zhan Yang'], authorship: {zh:'第二作者',en:'Second author'},
+      venue: 'Cellular & Molecular Biology Letters', year: 2026, type: 'article', topics: ['cachexia'], selected: false,
+      lastmod: '2026-12-19',
+      summary: {
+        zh: '综述肿瘤来源信号如何重编程脂肪组织的脂质代谢，涵盖脂解增强、脂肪生成与储存受损、脂肪棕色化及器官间通讯，讨论癌症恶病质的机制与潜在干预方向。',
+        en: 'A review of how tumour-derived signals reprogramme adipose lipid metabolism in cancer cachexia, covering increased lipolysis, impaired adipogenesis and lipid storage, adipose browning, and interorgan communication, with implications for potential interventions.'
+      },
+      url: 'https://doi.org/10.1186/s11658-026-01067-8', doi: '10.1186/s11658-026-01067-8',
+      linkLabel: {zh: '论文', en: 'Paper'},
+      bibtex: '@article{du2026cachexia,\n  title = {Tumour-driven cellular reprogramming of adipose lipid metabolism in cancer cachexia},\n  author = {Du, Juntong and Zhang, Zihan and Zhao, Xun and Sun, Hao and Yang, Chenxiao and Yang, Zhan},\n  journal = {Cellular \\& Molecular Biology Letters},\n  year = {2026},\n  doi = {10.1186/s11658-026-01067-8},\n  url = {https://doi.org/10.1186/s11658-026-01067-8}\n}'
+    },
     {
       id: 'cofett', title: 'Is EEG-to-Text Feasible in Real-World Scenarios? An In-Depth Analysis Using a Neuropsychology-Inspired Benchmark',
       zhTitle: 'EEG到文本能否走向真实场景？基于神经心理学启发基准的深入分析',

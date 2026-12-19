@@ -13,7 +13,7 @@ const outputRoot = option('--output') ? path.resolve(process.cwd(), option('--ou
 const BASE = 'https://zhangzihan-is-good.github.io/';
 // Update this only when publishing actual content changes, or pass --lastmod YYYY-MM-DD.
 const lastmod = option('--lastmod') || '2026-11-03';
-const homeLastmod = option('--home-lastmod') || '2026-11-06';
+const homeLastmod = option('--home-lastmod') || '2026-12-19';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) throw new Error('Invalid --lastmod date');
 if (!/^\d{4}-\d{2}-\d{2}$/.test(homeLastmod)) throw new Error('Invalid --home-lastmod date');
 const source = await fs.readFile(path.join(sourceRoot, 'content.js'), 'utf8');
@@ -40,7 +40,8 @@ const HOME = readLiteral('HOME_METADATA');
 const topics = [
   {id:'eeg',label:{en:'Brain–computer interfaces',zh:'脑机接口'}},
   {id:'brain',label:{en:'Brain-inspired AI',zh:'类脑人工智能'}}, {id:'nlp',label:{en:'Language & cognition',zh:'语言与认知'}},
-  {id:'medical',label:{en:'Medical AI',zh:'医学人工智能'}}
+  {id:'medical',label:{en:'Medical AI',zh:'医学人工智能'}},
+  {id:'cachexia',label:{en:'Cancer cachexia',zh:'癌症恶病质'}}
 ];
 const languages = ['both','en','zh'];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -61,7 +62,7 @@ const authorHTML = p => String(p.authors).split(',').map(value => {
 const authorshipHTML = (p,className) => p.authorship?'<span class="'+className+' authorship-label">'+dual(p.authorship)+'</span>':'';
 const authorLegend = p => p.correspondingAuthors?.length?'<p class="author-legend"><span aria-hidden="true">*</span> '+dual(T.correspondingAuthor)+'</p>':'';
 const topic = id => topics.find(t => t.id === id)?.label || {en:id,zh:id};
-const venue = p => p.id === 'cofett' ? 'ACL' : p.id === 'multibcd' ? 'BSPC' : p.type === 'thesis' ? 'Thesis' : p.venue;
+const venue = p => p.id === 'cofett' ? 'ACL' : p.id === 'multibcd' ? 'BSPC' : p.id === 'cachexia-review' ? 'CMBL' : p.type === 'thesis' ? 'Thesis' : p.venue;
 const arrow = '<span class="action-arrow" aria-hidden="true">↗</span>';
 function officialLinks(p, buttons = false) {
   return (p.links || [{url:p.url,label:p.linkLabel || {en:'Paper',zh:'论文'}}]).map((l, i) => '<a href="' + esc(l.url) + '" target="_blank" rel="noopener"' + (buttons ? ' class="button ' + (i ? 'secondary' : 'primary') + '"' : '') + '>' + dual(l.label) + ' ' + arrow + '</a>').join('');
@@ -140,7 +141,7 @@ function homepage(lang) {
   html = html.replace(/\s*<meta property="og:[^"]+"[^>]*>/g,'');
   html = html.replace(/<script>try\{const q=new URLSearchParams[\s\S]*?<\/script>/,boot(lang));
   html = html.replace(/\b(href|src)="(?!https?:|mailto:|#|\/)([^"]+)"/g,(_,attr,resource)=>attr+'="/'+resource+'"');
-  html = html.replace(/\b(href|src)="(\/[^"?]+\.(?:css|js))(?:\?[^\"]*)?"/g,'$1="$2?v=refine20261209"');
+  html = html.replace(/\b(href|src)="(\/[^"?]+\.(?:css|js))(?:\?[^\"]*)?"/g,'$1="$2?v=cachexia20261219"');
   const pageURL = absolute(prefix(lang));
   const graph = {'@context':'https://schema.org','@graph':[
     {'@type':'WebSite','@id':websiteID,url:BASE,name:'Zihan Zhang · 张梓寒',alternateName:'张梓寒个人学术主页',inLanguage:['en','zh-CN']},person,
@@ -177,6 +178,6 @@ for (const lang of languages) {
     outputPaths.push(route);
   }
 }
-await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+outputPaths.map(route=>'  <url><loc>'+esc(absolute(route))+'</loc><lastmod>'+(['/','/en/','/zh/'].includes(route)?homeLastmod:lastmod)+'</lastmod></url>').join('\n')+'\n</urlset>\n');
+await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+outputPaths.map(route=>'  <url><loc>'+esc(absolute(route))+'</loc><lastmod>'+(['/','/en/','/zh/'].includes(route)?homeLastmod:D.publications.find(p=>route.endsWith('/'+p.id+'/'))?.lastmod || lastmod)+'</lastmod></url>').join('\n')+'\n</urlset>\n');
 await write('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+BASE+'sitemap.xml\n');
 console.log(JSON.stringify({output:outputRoot,pages:outputPaths.length,languages,publications:D.publications.length,lastmod}));

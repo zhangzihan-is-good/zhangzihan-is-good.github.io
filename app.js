@@ -47,7 +47,8 @@
     {id:'eeg',label:{en:'Brain–computer interfaces',zh:'脑机接口'}},
     {id:'brain',label:{en:'Brain-inspired AI',zh:'类脑人工智能'}},
     {id:'nlp',label:{en:'Language & cognition',zh:'语言与认知'}},
-    {id:'medical',label:{en:'Medical AI',zh:'医学人工智能'}}
+    {id:'medical',label:{en:'Medical AI',zh:'医学人工智能'}},
+    {id:'cachexia',label:{en:'Cancer cachexia',zh:'癌症恶病质'}}
   ];
   const validLanguages = ['zh','en','both'];
   const canonicalOrigin = 'https://zhangzihan-is-good.github.io';
@@ -85,7 +86,7 @@
   }).join(', ');
   const authorshipHTML = (p, className) => p.authorship ? `<span class="${className} authorship-label">${dual(p.authorship)}</span>` : '';
   const authorLegend = p => p.correspondingAuthors?.length ? `<p class="author-legend"><span aria-hidden="true">*</span> ${dual(T.correspondingAuthor)}</p>` : '';
-  const venueLabel = p => p.id === 'cofett' ? 'ACL' : p.id === 'multibcd' ? 'BSPC' : p.type === 'thesis' ? 'Thesis' : p.venue;
+  const venueLabel = p => p.id === 'cofett' ? 'ACL' : p.id === 'multibcd' ? 'BSPC' : p.id === 'cachexia-review' ? 'CMBL' : p.type === 'thesis' ? 'Thesis' : p.venue;
   const paperLinks = (p, inDialog = false) => (p.links || [{url:p.url,label:p.linkLabel || {en:'Paper',zh:'论文'}}]).map((link,i) => `<a${inDialog ? ` class="button ${i === 0 ? 'primary' : 'secondary'}"` : ''} href="${esc(link.url)}" target="_blank" rel="noopener">${dual(link.label)} <span class="action-arrow" aria-hidden="true">↗</span></a>`).join('');
 
   const searchClear = $('#clear-search') || document.createElement('button');
